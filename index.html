@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Happy Girlfriend's Day</title>
+<meta name="description" content="A six-chapter love story, made for Pihu.">
+
+<!-- ============================================================
+  PROJECT MAP  (see README.md for the full guide)
+  /config/config.js  → every editable detail (names, dates, songs,
+                        photos, letters, reasons, timeline, wishes)
+  /css/style.css     → design system
+  /js/utils.js       → shared helpers (DOM, motion, focus-trap, etc.)
+  /js/player.js      → the single global audio manager
+  /js/chapters.js    → chapter indicator + scroll-reveal
+  /js/gallery.js     → Chapter 2 memory strip + lightbox
+  /js/content.js     → Chapters 3–5 (reasons, favorites, distance,
+                        letters, timer, bucket list, wish sky)
+  /js/finale.js      → Chapter 6 + ambient interactions
+  /js/landing.js     → loading screen, landing scene, hero, and the
+                        "Click to Begin" flow that starts everything
+  /assets/images/... → replace these placeholder-path images
+  /assets/music/...  → replace these placeholder-path songs
+  Only config.js should need editing for day-to-day personalization.
+============================================================= -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,560;0,9..144,650;1,9..144,500&family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#ch1">Skip intro</a>
+
+<!-- ===================== LOADING SCREEN ===================== -->
+<div id="loadingScreen">
+  <div id="loadRing" aria-hidden="true"></div>
+  <div id="loadText" role="status" aria-live="polite"></div>
+</div>
+
+<!-- ===================== CHAPTER INDICATOR ===================== -->
+<div id="chapterBar"><div id="chapterPill"></div></div>
+
+<!-- ===================== LANDING ===================== -->
+<div id="landing">
+  <canvas id="nebula" aria-hidden="true"></canvas>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="landing-content">
+    <span class="script">a little something for</span>
+    <h1>Happy Girlfriend's Day, Pihu</h1>
+    <button id="startBtn" aria-label="Start the experience">Click to Begin 💛</button>
+    <p class="landing-hint">turn your sound on</p>
+  </div>
+</div>
+
+<div class="aurora" aria-hidden="true"></div>
+
+<main>
+
+  <!-- ===================== CHAPTER 1 — THE BEGINNING ===================== -->
+  <section id="ch1" data-chapter="ch1">
+    <div id="hero-bg" aria-hidden="true"></div>
+    <div id="hero-inner">
+      <div id="hero-image-wrap">
+        <div class="ph" aria-hidden="true">📷</div>
+        <!-- replace with: <img src="assets/images/hero.jpg" alt=""> -->
+      </div>
+      <h1 id="greeting" aria-live="polite"></h1>
+      <p class="hero-sub" id="heroSub"></p>
+    </div>
+    <div class="scroll-cue">scroll ↓</div>
+  </section>
+
+  <!-- ===================== CHAPTER 2 — THE FIRST MEMORIES ===================== -->
+  <section class="section" id="ch2" data-chapter="ch2">
+    <span class="eyebrow">a few favorites</span>
+    <h2>The First Memories</h2>
+    <p class="script chapter-quote" data-chapter-quote="ch2"></p>
+    <p>Swap the placeholder frames for real photos in <code>assets/images/gallery/</code> — captions and dates are already wired up.</p>
+    <div class="gallery-strip" id="galleryStrip"></div>
+  </section>
+
+  <!-- ===================== CHAPTER 3 — FALLING IN LOVE ===================== -->
+  <section class="section" id="ch3a" data-chapter="ch3">
+    <span class="eyebrow">just a few of many</span>
+    <h2>Reasons I Love You</h2>
+    <p>Tap a card to flip it.</p>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </section>
+
+  <section class="section" id="ch3b" data-chapter="ch3">
+    <span class="eyebrow">the little things</span>
+    <h2>All Your Favorites</h2>
+    <div class="fav-grid" id="favGrid"></div>
+  </section>
+
+  <!-- ===================== CHAPTER 4 — LONG DISTANCE ===================== -->
+  <section class="section" id="ch4" data-chapter="ch4">
+    <span class="eyebrow">miles don't matter</span>
+    <h2>Long Distance</h2>
+    <p class="script chapter-quote" data-chapter-quote="ch4"></p>
+    <p>Wherever you are, this is what it looks like right now.</p>
+    <div id="distanceMap" class="glass">
+      <svg class="route-svg" viewBox="0 0 300 110" role="img" aria-label="Route between us">
+        <text x="16" y="60" class="pin">📍</text>
+        <text x="264" y="30" class="pin">📍</text>
+        <path id="routePath" class="route-path" d="M28,64 C100,10 190,110 274,34"></path>
+        <text id="planeIcon" class="plane" x="0" y="0">✈️</text>
+      </svg>
+      <div class="clocks">
+        <div class="clock-card">
+          <div class="clock-label" id="clockYouLabel"></div>
+          <div class="clock-time" id="clockYou">--:--</div>
+        </div>
+        <div class="clock-card">
+          <div class="clock-label" id="clockHerLabel"></div>
+          <div class="clock-time" id="clockHer">--:--</div>
+        </div>
+      </div>
+      <p class="km-line"><span id="distanceKm">–</span> km apart</p>
+      <p class="distance-msg" id="distanceMsg"></p>
+    </div>
+  </section>
+
+  <!-- ===================== CHAPTER 5 — DREAMS TOGETHER ===================== -->
+  <section class="section" id="ch5a" data-chapter="ch5">
+    <span class="eyebrow">open when ready</span>
+    <h2>Secret Letters</h2>
+    <p>Tap an envelope to open it.</p>
+    <div class="envelopes" id="envelopeGrid"></div>
+  </section>
+
+  <section class="section" id="ch5b" data-chapter="ch5">
+    <span class="eyebrow">since the day we met</span>
+    <h2>Us, In Numbers</h2>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="tYears">0</div><div class="stat-label">Years</div></div>
+      <div class="stat-card"><div class="stat-num" id="tMonths">0</div><div class="stat-label">Months</div></div>
+      <div class="stat-card"><div class="stat-num" id="tWeeks">0</div><div class="stat-label">Weeks</div></div>
+      <div class="stat-card"><div class="stat-num" id="tDays">0</div><div class="stat-label">Days</div></div>
+      <div class="stat-card"><div class="stat-num" id="tHours">0</div><div class="stat-label">Hours</div></div>
+      <div class="stat-card"><div class="stat-num" id="tMinutes">0</div><div class="stat-label">Minutes</div></div>
+      <div class="stat-card"><div class="stat-num" id="tSeconds">0</div><div class="stat-label">Seconds</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="ch5c" data-chapter="ch5">
+    <span class="eyebrow">still to come</span>
+    <h2>Our Bucket List</h2>
+    <p>Tap one off whenever we get there.</p>
+    <ul class="bucket-list" id="bucketList"></ul>
+  </section>
+
+  <section class="section" id="ch5d" data-chapter="ch5">
+    <span class="eyebrow">make a wish</span>
+    <h2>The Wish Sky</h2>
+    <p>Every star is holding something. Tap them all to connect the constellation.</p>
+    <div id="wishtree-canvas-wrap">
+      <svg id="wishConstellation"></svg>
+    </div>
+  </section>
+
+  <!-- ===================== CHAPTER 6 — FOREVER ===================== -->
+  <section class="section" id="ch6" data-chapter="ch6">
+    <span class="eyebrow">one last thing</span>
+    <h2>Don't Click This</h2>
+    <button id="surpriseBtn" aria-label="Press for a surprise">Don't Click 💛</button>
+    <div id="finaleSequence" aria-hidden="true"></div>
+    <div id="finalMessage" aria-live="polite">
+      <span class="script" id="finalText"></span>
+      <div class="sign" id="finalSign"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>made with 💛 for Pihu · happy girlfriend's day</footer>
+
+<!-- ===================== LIGHTBOX ===================== -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" id="lbClose" aria-label="Close photo viewer">✕</button>
+  <div class="lb-frame" id="lbFrame" aria-hidden="true">🖼</div>
+  <div class="lb-meta">
+    <div class="m-date" id="lbDate"></div>
+    <div class="m-title" id="lbTitle"></div>
+    <div class="lb-counter" id="lbCounter"></div>
+  </div>
+  <div class="lb-controls">
+    <button id="lbPrev" aria-label="Previous photo">←</button>
+    <button id="lbNext" aria-label="Next photo">→</button>
+  </div>
+</div>
+
+<!-- ===================== WISH POPUP ===================== -->
+<div id="wishPopup" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="box">
+    <p id="wishText"></p>
+    <button id="closePopup">Close</button>
+  </div>
+</div>
+
+<!-- ===================== FLOATING MUSIC PLAYER ===================== -->
+<div id="player" class="hidden-init">
+  <div class="player-mini">
+    <div class="vinyl" id="vinyl" aria-hidden="true"></div>
+    <div class="player-info">
+      <div class="player-title" id="playerTitle">—</div>
+      <div class="player-artist" id="playerArtist"></div>
+      <div class="waveform" id="waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="player-controls">
+      <button id="prevTrack" aria-label="Previous track">⏮</button>
+      <button id="playPause" class="primary" aria-label="Play music">▶</button>
+      <button id="nextTrack" aria-label="Next track">⏭</button>
+      <button id="muteBtn" aria-label="Mute music">🔊</button>
+      <button id="playerExpand" aria-expanded="false" aria-label="Show playlist">▸</button>
+    </div>
+  </div>
+  <div class="player-progress-row">
+    <span class="time-label" id="timeCurrent">0:00</span>
+    <input type="range" id="progressRange" min="0" max="100" value="0" aria-label="Seek">
+    <span class="time-label" id="timeDuration">0:00</span>
+  </div>
+  <div id="playerDrawer">
+    <div id="playlistItems"></div>
+    <div class="player-volume-row">
+      <span aria-hidden="true">🔉</span>
+      <input type="range" id="volumeRange" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<!-- Load order matters: config → utils → player → chapters → gallery
+     → content → finale → landing (landing.js triggers everything
+     else, so it loads last, after all the pieces it calls exist). -->
+<script src="config/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/player.js"></script>
+<script src="js/chapters.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/content.js"></script>
+<script src="js/finale.js"></script>
+<script src="js/landing.js"></script>
+</body>
+</html>
